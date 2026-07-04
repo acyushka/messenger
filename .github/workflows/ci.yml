@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.5"
+
+      - name: build
+        run: |
+          for m in $(find . -name go.mod -exec dirname {} \;); do
+            echo "== Building $m =="
+            (cd "$m" && go build ./...)
+          done
+
+      - name: test
+        run: |
+          for m in $(find . -name go.mod -exec dirname {} \;); do
+            echo "== Testing $m =="
+            (cd "$m" && go test ./... -race -count=1)
+          done
+
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - libraries/logger
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.5"
+
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: v2.1
+          working-directory: ${{ matrix.module }}
