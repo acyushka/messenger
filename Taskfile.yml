@@ -1,0 +1,24 @@
+version: '3'
+
+vars:
+  API_DIR: libraries/api
+
+tasks:
+  gen-deps:
+    cmds:
+      - go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+      - go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+    status:
+      - command -v protoc-gen-go
+      - command -v protoc-gen-go-grpc
+
+  gen-auth:
+    deps: [gen-deps]
+    dir: '{{.API_DIR}}'
+    cmds:
+      - >-
+        protoc -I .
+        --go_out=. --go_opt=paths=source_relative
+        --go-grpc_out=. --go-grpc_opt=paths=source_relative
+        auth/v1/auth.proto
+      - go mod tidy
