@@ -27,6 +27,13 @@ message User {
     google.protobuf.Timestamp updated_at = 5;
 }
 
+message Tokens {
+    string access_token = 1;
+    string refresh_token = 2;
+    google.protobuf.Timestamp access_expires_at = 3;
+    google.protobuf.Timestamp refresh_expires_at = 4;
+}
+
 message RegisterRequest {
     string name = 1;
     string email = 2;
@@ -34,11 +41,7 @@ message RegisterRequest {
 }
 
 message RegisterResponse {
-    User user = 1;
-    string access_token = 2;
-    string refresh_token = 3;
-    google.protobuf.Timestamp access_expire_at = 4;
-    google.protobuf.Timestamp refresh_expire_at = 5;
+    Tokens tokens = 1;
 }
 
 message LoginRequest {
@@ -48,10 +51,7 @@ message LoginRequest {
 
 message LoginResponse {
     User user = 1;
-    string access_token = 2;
-    string refresh_token = 3;
-    google.protobuf.Timestamp access_expire_at = 4;
-    google.protobuf.Timestamp refresh_expire_at = 5;
+    Tokens tokens = 2;
 }
 
 message RefreshRequest {
@@ -59,10 +59,7 @@ message RefreshRequest {
 }
 
 message RefreshResponse {
-    string access_token = 1;
-    string refresh_token = 2;
-    google.protobuf.Timestamp access_expire_at = 3;
-    google.protobuf.Timestamp refresh_expire_at = 4;
+    Tokens tokens = 1;
 }
 
 message LogoutRequest {
@@ -70,7 +67,7 @@ message LogoutRequest {
 }
 
 message GetUserRequest {
-    string id = 1;
+    string user_id = 1;
 }
 
 message GetUserResponse {
@@ -78,7 +75,7 @@ message GetUserResponse {
 }
 
 message GetUsersByIdsRequest {
-    repeated string ids = 1;
+    repeated string user_ids = 1;
 }
 
 message GetUsersByIdsResponse {
@@ -86,7 +83,7 @@ message GetUsersByIdsResponse {
 }
 
 message UpdateUserRequest {
-    string id = 1;
+    string user_id = 1;
     optional string name = 2;
     optional string email = 3;
 }
@@ -96,5 +93,5 @@ message UpdateUserResponse {
 }
 
 message DeleteUserRequest {
-    string id = 1;
+    string user_id = 1;
 }
